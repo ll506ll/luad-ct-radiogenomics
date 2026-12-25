@@ -1,0 +1,9 @@
+comparison,n,positive,feature,AUROC,lo,hi
+"proliferation-high vs TRU, as in the main text",84,22,JointAverage,0.8181818181818182,0.7165840267027863,0.9031834146058284
+"proliferation-high vs TRU, as in the main text",84,22,mean attenuation,0.7734604105571847,0.6657650496785505,0.8645862859032503
+"PP or PI vs TRU, nearest centroid",88,48,JointAverage,0.7520833333333333,0.6401957248943415,0.8474314430905965
+"PP or PI vs TRU, nearest centroid",88,48,mean attenuation,0.7583333333333333,0.6536047057743851,0.8523145768472665
+proliferation-high vs TRU by both methods,61,22,JointAverage,0.8473193473193473,0.7370025807525807,0.9331595365418894
+proliferation-high vs TRU by both methods,61,22,mean attenuation,0.8205128205128205,0.7047989910547119,0.911036036036036
+"proliferation-high vs TRU, median-centred projector",73,35,JointAverage,0.7278195488721805,0.6133573335779219,0.8406039966532184
+"proliferation-high vs TRU, median-centred projector",73,35,mean attenuation,0.7172932330827068,0.5968967136982416,0.8309543010752688

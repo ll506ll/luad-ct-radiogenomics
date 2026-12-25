@@ -1,0 +1,5 @@
+"compartment","n","MKI67pos_pct","TOP2Apos_pct","prolif_med"
+"Epi_normal",709,0.85,2.26,-0.057
+"Immune",33072,1.84,1.97,-0.033
+"Malignant",3614,1.52,5.01,-0.061
+"Stroma",2226,0.22,0.58,-0.082

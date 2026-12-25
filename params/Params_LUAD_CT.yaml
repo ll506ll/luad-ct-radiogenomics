@@ -1,0 +1,37 @@
+# ============================================================
+# PyRadiomics extraction parameters for the LUAD CT radiomics analyses (IBSI-compliant). Frozen: do not change.
+# Designed for the 88 NSCLC-Radiogenomics CT series referenced by the supplied segmentations:
+# slice thickness 0.625-3 mm, sharp and soft kernels, mostly GE scanners, mixed contrast phases
+# ============================================================
+setting:
+  # --- Resampling: isotropic 1 mm, because slice thickness varies ---
+  resampledPixelSpacing: [1, 1, 1]
+  interpolator: 'sitkBSpline'
+
+  # --- Discretisation: fixed bin width, as IBSI recommends for calibrated intensities ---
+  binWidth: 25            # HU
+
+  # --- Normalisation: none, because HU are calibrated ---
+  normalize: false
+  removeOutliers: null
+
+  # --- Mask and geometry ---
+  label: 1                # foreground value of the binary mask
+  geometryTolerance: 0.001  # tolerates small grid differences between mask and CT
+  correctMask: true       # resample the mask to the image grid if the geometry differs slightly
+  minimumROIDimensions: 2
+  minimumROISize: 8       # voxels
+
+# --- Image types: original images only, given 22 proliferation-high tumours ---
+imageType:
+  Original: {}
+
+# --- Feature classes: all standard classes ---
+featureClass:
+  shape:
+  firstorder:
+  glcm:
+  glrlm:
+  glszm:
+  gldm:
+  ngtdm:

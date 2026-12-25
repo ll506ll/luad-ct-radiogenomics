@@ -1,0 +1,20 @@
+# Python dependencies. Install with: pip install -r requirements.txt
+# PyRadiomics is pinned to the version used for feature extraction; the other entries are minimum versions.
+
+# Feature extraction and modelling
+pyradiomics==3.1.0
+SimpleITK>=2.2
+numpy>=1.21
+scipy>=1.7
+pandas>=1.3
+scikit-learn>=1.0,<1.10
+PyYAML>=6.0
+pingouin
+matplotlib
+openpyxl
+
+# DICOM segmentations (DICOM-SEG and RTSTRUCT)
+pydicom>=2.3
+pydicom-seg>=0.4 ; python_version < "3.13"
+dcmrtstruct2nii
+# If pydicom-seg conflicts with the installed numpy, install it with: pip install --no-deps pydicom-seg

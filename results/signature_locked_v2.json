@@ -1,0 +1,19 @@
+{
+  "model": "LASSO-LR (L1) + Platt calibration",
+  "C": 0.09027251779484578,
+  "C_selection": "one-standard-error rule (Hastie ESL 2009, pp.61,244)",
+  "calibration": "Platt/sigmoid (Platt 1999; sklearn CalibratedClassifierCV)",
+  "intercept_uncalibrated": 0.0,
+  "positive_class": "DepHigh",
+  "n_train": 84,
+  "pos_rate": 0.2619047619047619,
+  "performance_note": "headline performance reported from model_nestedCV.py (nested 20x5 CV); this model defines the signature and feeds downstream analyses.",
+  "features": [
+    {
+      "feature": "original_glcm_JointAverage",
+      "coef_standardized": 0.5902143403120906,
+      "zscore_mean": 32.44108649024901,
+      "zscore_std": 8.907422023385513
+    }
+  ]
+}

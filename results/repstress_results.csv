@@ -1,0 +1,7 @@
+cohort,signature,n_DepHigh,n_TRU,median_diff,rank_biserial,wilcox_p_raw,adj_beta_group,adj_p_group
+CPTAC,repstress,26,56,0.479,0.552,6.31e-05,-0.209,0.0107
+CPTAC,oncoRS6,26,56,0.187,0.229,0.0971,-0.127,0.462
+CPTAC,prolif,26,56,1.268,0.795,8.18e-09,,
+TCGA,repstress,250,176,0.651,0.789,9.37e-44,-0.05,0.257
+TCGA,oncoRS6,250,176,0.46,0.504,7.93e-19,0.071,0.377
+TCGA,prolif,250,176,1.435,0.915,3.3e-58,,
