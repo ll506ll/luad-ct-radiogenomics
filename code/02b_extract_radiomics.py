@@ -94,7 +94,7 @@ def main():
     ct_dir, segs = index_series_and_segs(ROOT)
     print(f"CT series {len(ct_dir)} | SEG {len(segs)}", flush=True)
     # Extraction settings (equivalent to Params_LUAD_CT.yaml; inlined here to avoid
-    # YAML encoding issues). These define the locked feature signature.
+    # YAML encoding issues). These define the locked feature extraction.
     settings = {'resampledPixelSpacing': [1, 1, 1], 'interpolator': 'sitkBSpline',
                 'binWidth': 25, 'normalize': False, 'label': 1,
                 'geometryTolerance': 0.001, 'correctMask': True,

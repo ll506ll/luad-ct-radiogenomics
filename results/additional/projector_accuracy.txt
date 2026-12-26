@@ -1,0 +1,76 @@
+R version 4.4.2 (2024-10-31 ucrt) | GSVA 2.0.7 
+File sizes (bytes): TCGA 73411929 | CPTAC 14147457 | Roh 8279208 
+
+================ TCGA-LUAD (01a) ================
+Matrix: 20511 genes x 510 samples
+Marker hit rate:
+  S1   S2   S3   S4   S5 
+0.95 0.98 0.99 0.98 0.98 
+Rows matched to a published S1-S5 label: 506 | unique patients: 506 
+
+Confusion table (row = projector, column = published):
+    truth
+pred  S1  S2  S3  S4  S5
+  S1  22   0   3   4   0
+  S2  10  41  12  21   5
+  S3   1   1  84  32   2
+  S4   0   0   0  71   0
+  S5   4   1   6  17 169
+
+Recall by published subtype:
+  S1: 22/37 = 0.59
+  S2: 41/43 = 0.95
+  S3: 84/105 = 0.80
+  S4: 71/145 = 0.49
+  S5: 169/176 = 0.96
+
+Binary axis (row = projector, column = published):
+          truth
+pred       DepHigh off-axis TRU
+  DepHigh      187        2   2
+  off-axis      40       73   5
+  TRU           23        5 169
+
+Five-class agreement                                       387/506 = 0.765 (95% CI 0.725 to 0.801)
+Binary agreement, both labels on the axis (as reported)    356/381 = 0.934 (95% CI 0.905 to 0.957)
+Binary agreement, off-axis predictions counted as wrong    356/426 = 0.836 (95% CI 0.797 to 0.870)
+On-axis cases projected to S1/S2 and left out: 45 of 426 
+
+================ CPTAC-LUAD (01b, part 2) ================
+Matrix: 18086 genes x 110 samples | non-finite values: 64233 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+ -10.03    0.17    2.50    1.80    3.86   14.88   64233 
+Marker hit rate:
+  S1   S2   S3   S4   S5 
+0.83 0.90 0.88 0.79 0.89 
+Rows matched to a published S1-S5 label: 85 | unique patients: 85 
+
+Confusion table (row = projector, column = published):
+    truth
+pred S1 S2 S3 S4 S5
+  S1  0  0  0  0  0
+  S2  0  2  0  0  7
+  S3  1  0 13  4  3
+  S4  0  0  0  8  2
+  S5  0  0  0  1 44
+
+Recall by published subtype:
+  S1: 0/1 = 0.00
+  S2: 2/2 = 1.00
+  S3: 13/13 = 1.00
+  S4: 8/13 = 0.62
+  S5: 44/56 = 0.79
+
+Binary axis (row = projector, column = published):
+          truth
+pred       DepHigh off-axis TRU
+  DepHigh       25        1   5
+  off-axis       0        2   7
+  TRU            1        0  44
+
+Five-class agreement                                       67/85 = 0.788 (95% CI 0.686 to 0.869)
+Binary agreement, both labels on the axis (as reported)    69/75 = 0.920 (95% CI 0.834 to 0.970)
+Binary agreement, off-axis predictions counted as wrong    69/82 = 0.841 (95% CI 0.744 to 0.913)
+On-axis cases projected to S1/S2 and left out: 7 of 82 
+
+Finished.

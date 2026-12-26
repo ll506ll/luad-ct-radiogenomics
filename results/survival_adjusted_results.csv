@@ -1,0 +1,4 @@
+"model","term","n","HR","CI_low","CI_high","p"
+"stage_univariable","stage_ord",51,0.809,0.566,1.155,0.243
+"multivariable_score+stage","score",51,1.153,0.745,1.786,0.522
+"multivariable_score+stage","stage_ord",51,0.792,0.551,1.137,0.206

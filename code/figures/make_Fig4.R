@@ -1,5 +1,5 @@
-## make_Fig4.R  -- Fig 4: predicted vulnerabilities and survival
-suppressPackageStartupMessages(library(survival))
+## make_Fig4.R  -- Fig 4: proliferation programmes, association with CT density, and illustrative CT cases
+library(tiff)
 ## ---- shared settings ----
 ## Run from the repository root: inputs are read from results/ and figures are written to figures/ (override with FIG_IN, FIG_OUT).
 FIG_IN  <- Sys.getenv("FIG_IN", "results")
@@ -16,38 +16,36 @@ base_par <- function(...) par(mar = c(3.8, 4.9, 1.8, 0.6), mgp = c(2.6, 0.6, 0),
                               cex = 0.72, cex.axis = 0.95, cex.lab = 1, ...)
 letter <- function(l) mtext(l, side = 3, line = 0.4, at = grconvertX(0.015, "nfc", "user"), adj = 0, font = 2, cex = 0.95)
 RR <- "results"
-drug <- read.csv(src(file.path(RR, "drug/drug_mechanism_panel.csv"))); dep <- read.csv(src(file.path(RR, "drug/depmap_dependency_results.csv")))
-s <- read.csv(src("results/surv_Lung1_51.csv")); s <- s[is.finite(s$score) & is.finite(s$time) & s$time > 0, ]
-TRAIN_MEDIAN <- 0.1218
-W <- c("ATR", "Chk1", "Wee1", "Taxane", "CDK4/6i"); d <- drug[drug$cohort == "TCGA" & drug$class %in% W, ]
-## CTRP2 lists drug combinations such as "BRD9876:MK-1775 (4:1 mol/mol)"; keep single agents only, as in Table S4
-combo <- apply(d, 1, function(x) any(grepl(":", x, fixed = TRUE))); cat("Combinations removed:", sum(combo), "\n"); d <- d[!combo, ]
-print(d[order(match(d$class, W), d$db), ], row.names = FALSE)   # check the drugs that enter panel A
+## CPTAC and TCGA files share names; in a flat FIG_IN folder prefix them CPTAC_ / TCGA_
+two <- function(co, f) if (nzchar(FIG_IN)) file.path(FIG_IN, paste0(co, "_", f)) else file.path(RR, paste0(co, "_bio_out"), f)
+CT  <- src("results/Fig4c_ct_cases.tif")
+P <- c("HALLMARK_E2F_TARGETS", "HALLMARK_G2M_CHECKPOINT", "HALLMARK_MYC_TARGETS_V1")
+de <- lapply(c(CPTAC = "CPTAC", TCGA = "TCGA"), function(k) { d <- read.csv(two(k, "GSVA_hallmark_DepHigh_vs_TRU.csv")); d[match(P, d$pathway), ] })
+pt <- read.csv(src(file.path(RR, "imaging_proliferation/imaging_proliferation_perTumor.csv")))
+## partial Spearman adjusted for volume, recomputed from the per-tumour table (n - 3 df)
+pr <- function(x, y, z) { e <- function(v) resid(lm(rank(v) ~ rank(z))); r <- cor(e(x), e(y)); n <- length(x); c(r, 2 * pt_(-abs(r * sqrt((n - 3) / (1 - r^2))), n - 3)) }
+pt_ <- stats::pt
+k <- is.finite(pt$JA) & is.finite(pt$prolif_meta) & is.finite(pt$VOL); pt <- pt[k, ]
+v1 <- pr(pt$JA, pt$prolif_meta, pt$VOL); u <- suppressWarnings(cor.test(pt$JA, pt$prolif_meta, method = "spearman"))
+GG_RHO <- 0.174; GG_P <- 0.11   # adjusted for volume + ground-glass category: imaging_prolif_partial.csv
+cat(sprintf("unadjusted %.3f (p=%.3f); volume-adjusted %.3f (p=%.4f)\n", u$estimate, u$p.value, v1[1], v1[2]))
+two_leg <- function(pos, ...) legend(pos, bty = "n", fill = c(BLUE, ORANGE), legend = c("CPTAC", "TCGA"), cex = 0.92, ...)
+
+
 draw <- function() {
-  layout(matrix(1:3, 1), widths = c(1.1, 1.05, 1.15)); base_par()
-  plot(NA, xlim = c(0.5, 5.5), ylim = c(-0.45, 1.05), xaxt = "n", xlab = "", ylab = "Rank-biserial effect size (TCGA)")
-  abline(h = 0, col = GREY); axis(1, 1:5, c(W[1:4], "CDK4/6"), tick = FALSE, line = -0.2, las = 2, cex.axis = 0.9)
-  for (j in 1:5) for (k in 1:2) {
-    v <- sort(d$rbc_r[d$class == W[j] & d$db == c("GDSC2", "CTRP2")[k]]); x <- j + c(-0.18, 0.18)[k]
-    if (!length(v)) text(x, 0.03, "n/a", srt = 90, adj = 0, cex = 0.85, col = GREY)
-    else points(x + (seq_along(v) - mean(seq_along(v))) * min(0.06, 0.25 / length(v)), v, pch = c(21, 24)[k], bg = c(BLUE, ORANGE)[k], cex = 1.15)
-  }
-  legend("topright", bty = "n", pch = c(21, 24), pt.bg = c(BLUE, ORANGE), legend = c("GDSC2", "CTRP2"), cex = 0.95, horiz = TRUE); letter("A")
+  layout(rbind(1:2, c(3, 3)), heights = c(2.4, 4.6)); base_par()
+  M <- rbind(de$CPTAC$logFC, de$TCGA$logFC); q <- rbind(de$CPTAC$adj.P.Val, de$TCGA$adj.P.Val)
+  bp <- barplot(M, beside = TRUE, col = c(BLUE, ORANGE), ylim = c(0, max(M) * 1.35), names.arg = c("E2F targets", "G2M checkpoint", "MYC targets V1"), ylab = "GSVA difference\n(proliferation-high \u2212 TRU)")
+  text(bp, M, ifelse(q < 0.05, "*", ""), pos = 3, offset = 0.15, cex = 1.2); two_leg("topright", horiz = TRUE); letter("a")
 
-  G <- c("ATR", "CHEK1", "WEE1", "CHEK2", "CDK4", "CDK6", "CCND1"); i <- match(G, dep$gene); rho <- dep$rho[i]; p <- dep$p_cor[i]
-  b <- barplot(rho, col = c(rep(BLUE, 3), "#9DB8C9", rep("grey80", 3)), ylim = c(-0.42, 0.2), ylab = "Spearman \u03c1, gene effect\nvs proliferation (n = 51)")
-  axis(1, b, G, font = 3, tick = FALSE, las = 2, line = -0.6, cex.axis = 0.9); abline(h = 0, col = GREY)
-  text(b, pmin(rho, 0), ifelse(p < 0.05, "*", ""), pos = 1, offset = 0.3, cex = 1.3)
-  legend("topleft", bty = "n", fill = c(BLUE, "#9DB8C9", "grey80"), legend = c("Pre-specified checkpoint", "Not pre-specified", "CDK4/6 control"), cex = 0.88); letter("B")
+  plot(pt$JA, pt$prolif_meta, pch = 21, bg = "#3B6B88AA", col = "white", cex = 1.1, ylim = range(pt$prolif_meta) + c(0, 2.3), xlab = "JointAverage (CT density feature)", ylab = "Proliferation metagene (z)")
+  abline(lm(prolif_meta ~ JA, pt), col = DKOR, lwd = 1.8)
+  legend("topleft", bty = "n", cex = 0.92, y.intersp = 1.05, legend = c(sprintf("n = %d; Spearman \u03c1", nrow(pt)), sprintf("Adjusted for volume: %.3f (p = %.3f)", v1[1], v1[2]), sprintf("+ ground-glass: %.3f (p = %.2f)", GG_RHO, GG_P)))
+  letter("b")
 
-  g <- factor(ifelse(s$score >= TRAIN_MEDIAN, "High", "Low"), c("Low", "High")); S <- Surv(s$time / 365.25 * 12, s$event); fit <- survfit(S ~ g)
-  cx <- summary(coxph(S ~ s$score)); lr <- survdiff(S ~ g); lp <- pchisq(lr$chisq, 1, lower.tail = FALSE)
-  par(mar = c(6.2, 4.9, 1.8, 0.6)); tk <- seq(0, 144, 36)
-  plot(fit, col = c(BLUE, DKOR), lty = c(1, 5), lwd = 1.8, mark.time = TRUE, xaxt = "n", xlim = c(0, 144), xlab = "Time (months)", ylab = "Overall survival"); axis(1, tk)
-  legend("topright", bty = "n", cex = 0.92, legend = c(sprintf("HR %.2f (%.2f\u2013%.2f)", cx$conf.int[1], cx$conf.int[3], cx$conf.int[4]), sprintf("Cox p = %.2f", cx$coefficients[1, 5]), sprintf("Log-rank p = %.2f", lp)))
-  legend(20, 0.62, bty = "n", cex = 0.92, lwd = 1.8, lty = c(1, 5), col = c(BLUE, DKOR), legend = c("Low density", "High density"))
-  nr <- sapply(levels(g), function(l) sapply(tk, function(t) sum(s$time[g == l] / 365.25 * 12 >= t)))
-  mtext("At risk", 1, 3.5, at = -8, adj = 1, cex = 0.62); for (k in 1:2) { mtext(levels(g)[k], 1, 3.5 + k * 0.85, at = -8, adj = 1, cex = 0.62, col = c(BLUE, DKOR)[k]); mtext(nr[, k], 1, 3.5 + k * 0.85, at = tk, cex = 0.62) }
-  letter("C")
+  par(mar = c(0, 0.3, 1.8, 0)); im <- readTIFF(CT); if (length(dim(im)) == 3) im <- im[, , 1:min(3, dim(im)[3])]
+  plot(NA, xlim = c(0, 1), ylim = c(0, 1), axes = FALSE, xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+  w <- par("pin"); s <- min(w[1] / dim(im)[2], w[2] / dim(im)[1]); dx <- s * dim(im)[2] / w[1]; dy <- s * dim(im)[1] / w[2]
+  rasterImage(im, (1 - dx) / 2, 1 - dy, (1 + dx) / 2, 1, interpolate = FALSE); mtext("c", side = 3, line = 0.4, at = grconvertX(0.0075, "nfc", "user"), adj = 0, font = 2, cex = 0.95)
 }
-save_fig("Fig4_vulnerability_survival", 7.2, 3.0, draw)
+save_fig("Fig4_molecular", 7.2, 7.0, draw)

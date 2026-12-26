@@ -1,11 +1,11 @@
 ## ============================================================
 ## 05d_imaging_proliferation_corr.R
-## Integration - in-tumour CT density vs proliferation correlation
+## Integration - CT density vs proliferation correlation
 ##
 ## Correlates the locked CT density feature (original_glcm_JointAverage) with a
 ## proliferation transcriptional score computed from the same tumours' RNA-seq
 ## (NSCLC-Radiogenomics / GSE103584), turning the density-proliferation link
-## from an inter-subtype inference into a within-tumour measurement. Reports
+## from an inter-subtype inference into a correlation across matched tumours. Reports
 ## Spearman/Pearson correlations and a tumour-volume-adjusted partial Spearman.
 ##
 ## Input  : imaging feature table (PatientID + original_glcm_JointAverage +
@@ -13,7 +13,7 @@
 ##            Sources/versions: see DATA_SOURCES.md (#NSCLC-Radiogenomics, #GSE103584)
 ## Output : imaging_proliferation_perTumor.csv, imaging_proliferation_corr.csv,
 ##          imaging_proliferation_scatter.png
-## Role   : integration - within-tumour density-proliferation correlation
+## Role   : integration - density-proliferation correlation in matched tumours
 ## Method : per-gene z proliferation metagene; Spearman/Pearson; ppcor partial
 ##          Spearman adjusting for tumour volume. deterministic
 ## Deps   : install.packages(c("data.table","ppcor"))

@@ -1,20 +1,20 @@
 ## ============================================================
 ## 03c_lock_model_v2_1SE.py
-## Imaging arm - lock the signature (1-SE rule) + probability calibration
+## Imaging arm - lock the model (1-SE rule) + probability calibration
 ##
 ## Selects the L1 penalty by the one-standard-error rule (most parsimonious C
-## within 1 SE of the AUPRC optimum), locks the resulting signature (selected
+## within 1 SE of the AUPRC optimum), locks the resulting model (selected
 ## features, standardised coefficients, z-score parameters), and computes
 ## cross-validated out-of-fold Platt-calibrated probabilities for calibration
 ## assessment. Classifier performance is reported by 03b (nested CV); this script
-## defines the locked signature and the calibrated probabilities used by 03g.
+## defines the locked model and the calibrated probabilities used by 03g.
 ##
 ## Input  : modeling_table_88.csv, RIDER_stable_features.txt,
 ##          nestedCV_oof_predictions.csv, crosssite_predictions.csv
 ##            Sources/versions: see DATA_SOURCES.md (#NSCLC-Radiogenomics)
 ## Output : signature_locked_v2.json/csv, calibrated_oof_per_patient.csv,
 ##          Fig_calibration_v2.png, Fig_signature_coef_v2.png, modeling_references.md
-## Role   : imaging arm - signature lock (1-SE) and out-of-fold calibration
+## Role   : imaging arm - model lock (1-SE) and out-of-fold calibration
 ## Method : L1 logistic (liblinear) with one-standard-error C selection;
 ##          CV-OOF Platt/sigmoid calibration. stochastic
 ## Deps   : pip install scikit-learn pandas numpy matplotlib
@@ -90,21 +90,21 @@ scaler=StandardScaler().fit(Xk); Xs=scaler.transform(Xk)
 base_clf=LogisticRegression(penalty="l1",solver="liblinear",C=C_1se,class_weight="balanced",max_iter=5000).fit(Xs,y)
 coef=base_clf.coef_[0]; nz=np.abs(coef)>1e-8
 sig=[(kept[i],float(coef[i])) for i in range(len(kept)) if nz[i]]
-print(f"\nlocked signature: {len(sig)} feature(s)")
+print(f"\nlocked model: {len(sig)} feature(s)")
 for f,c in sorted(sig,key=lambda t:-abs(t[1])): print(f"   {c:+.3f}  {f}")
 
 # 3) Probability calibration is computed out-of-fold in section 3b below
 #    (no full-sample self-evaluation).
 
 
-# export signature
+# export the locked model
 mean_,std_=scaler.mean_,scaler.scale_; kidx={f:i for i,f in enumerate(kept)}
 signature={"model":"LASSO-LR (L1) + Platt calibration","C":C_1se,
            "C_selection":"one-standard-error rule (Hastie ESL 2009, pp.61,244)",
            "calibration":"Platt/sigmoid (Platt 1999; sklearn CalibratedClassifierCV)",
            "intercept_uncalibrated":float(base_clf.intercept_[0]),
            "positive_class":POS,"n_train":int(len(y)),"pos_rate":float(base),
-           "performance_note":"headline performance reported from model_nestedCV.py (nested 20x5 CV); this model defines the signature and feeds downstream analyses.",
+           "performance_note":"headline performance reported from model_nestedCV.py (nested 20x5 CV); this model defines the locked feature and feeds downstream analyses.",
            "features":[]}
 for f,c in sig:
     j=kidx[f]; signature["features"].append(
@@ -149,13 +149,13 @@ plt.plot([0,1],[0,1],"k:",alpha=.5)
 plt.xlabel("Mean predicted prob");plt.ylabel("Observed fraction");plt.title("Calibration")
 plt.legend(fontsize=8);plt.tight_layout();plt.savefig("Fig_calibration_v2.png",dpi=300);plt.close()
 
-# signature coefficient figure
+# coefficient figure
 plt.figure(figsize=(6,max(2,0.6*len(sig)+1)))
 order=sorted(sig,key=lambda t:t[1])
 names=[f.replace("original_","") for f,_ in order];vals=[c for _,c in order]
 plt.barh(names,vals,color=["#c0504d" if v>0 else "#4f81bd" for v in vals])
 plt.axvline(0,color="k",lw=.6);plt.xlabel("Standardized LASSO coefficient")
-plt.title(f"Locked signature ({len(sig)} features, 1-SE rule)")
+plt.title(f"Locked model ({len(sig)} features, 1-SE rule)")
 plt.tight_layout();plt.savefig("Fig_signature_coef_v2.png",dpi=300);plt.close()
 
 # ===== methods references (md) =====

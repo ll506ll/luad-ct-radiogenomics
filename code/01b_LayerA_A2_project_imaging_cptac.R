@@ -6,7 +6,7 @@
 ## (DepHigh = S3 u S4 vs TRU = S5) to the 88-case imaging cohort (GSE103584), and
 ## checks projector stability on CPTAC against the author Table S14 labels.
 ##
-## Input  : Roh 2022 Table S10 markers; GSE103584 RNA-seq; CPTAC linear RPKM;
+## Input  : Roh 2022 Table S10 markers; GSE103584 RNA-seq; CPTAC log2 RPKM;
 ##          Roh Table S14 (CPTAC author labels)
 ##            Sources/versions: see DATA_SOURCES.md (#Roh2022-supp, #GSE103584, #CPTAC-LUAD)
 ## Output : GSE103584_88_subtype_labels.csv (intermediate); CPTAC agreement (console)
@@ -23,7 +23,7 @@ library(data.table); library(readxl); library(GSVA); library(dplyr)
 DATA_ROOT   <- "SET_ME"
 supp_xlsx   <- file.path(DATA_ROOT, "Roh2022/can-22-0432_supplementary_tables_suppst1-st25.xlsx")
 gse_f       <- file.path(DATA_ROOT, "GSE103584/GSE103584_R01_NSCLC_RNAseq.txt.gz")
-cptac_rna_f <- file.path(DATA_ROOT, "CPTAC-LUAD/data_mrna_seq_rpkm.txt")   # linear RPKM (not z-score)
+cptac_rna_f <- file.path(DATA_ROOT, "CPTAC-LUAD/data_mrna_seq_rpkm.txt")   # RPKM, already on a log2 scale (not z-score)
 
 ## ---- Marker gene sets ----
 s10 <- read_excel(supp_xlsx, sheet = "Table S10")
@@ -74,17 +74,15 @@ cat("Wrote GSE103584_88_subtype_labels.csv\n")
 ## ============================================================
 ## 2) CPTAC -> agreement vs author S14 labels (cross-cohort check)
 ## ============================================================
-## Use the linear file (all positive); skip any z-score file
+## data_mrna_seq_rpkm.txt is already on a log2 scale (range about -10 to 15); skip any z-score file
 cp <- fread(cptac_rna_f)
 cp <- cp[!is.na(Hugo_Symbol) & Hugo_Symbol != ""][!duplicated(Hugo_Symbol)]
 cmat <- as.matrix(cp[, setdiff(names(cp), c("Hugo_Symbol","Entrez_Gene_Id")), with = FALSE])
 rownames(cmat) <- cp$Hugo_Symbol; storage.mode(cmat) <- "numeric"
 print(summary(as.vector(cmat)))
-## scale handling: all positive 0~thousands -> linear (enable log2 line);
-## 0~15 no negatives -> already log (do nothing); negatives -> still z-score (switch file)
-# cmat <- log2(cmat + 1)
+## no further transformation: the values are already log2-transformed, and ssGSEA uses ranks within each sample
 fin <- min(cmat[is.finite(cmat)], na.rm = TRUE)
-cmat[!is.finite(cmat)] <- fin           ## NA/Inf fallback so ssGSEA runs
+cmat[!is.finite(cmat)] <- fin           ## missing values (64,233 of 18,086 x 110; 3.2%) -> matrix minimum so ssGSEA can rank
 
 proj_c <- project_subtypes(cmat, gene_sets)
 

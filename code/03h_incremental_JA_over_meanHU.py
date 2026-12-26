@@ -1,6 +1,6 @@
 ## ============================================================
 ## 03h_incremental_JA_over_meanHU.py
-## Imaging arm - incremental value of texture over mean attenuation (ARISE rec. 12)
+## Imaging arm - incremental value of JointAverage over mean attenuation (ARISE rec. 12)
 ##
 ## Tests whether the GLCM feature original_glcm_JointAverage adds value over mean
 ## CT attenuation (original_firstorder_Mean): out-of-fold AUROC/AUPRC of meanHU
@@ -10,7 +10,7 @@
 ## Input  : modeling_table_88.csv
 ##            Sources/versions: see DATA_SOURCES.md (#NSCLC-Radiogenomics)
 ## Output : console summary (OOF AUROC/AUPRC; LRT chi2/p; DeLong p)
-## Role   : imaging arm - texture-over-density incremental test
+## Role   : imaging arm - JointAverage-over-mean-attenuation incremental test
 ## Method : nested-CV OOF logistic; likelihood-ratio test; DeLong test. stochastic
 ## Deps   : pip install scikit-learn pandas numpy scipy
 ## Run    : python 03h_incremental_JA_over_meanHU.py   (run in the folder holding 03a/03b outputs)
@@ -108,4 +108,4 @@ print(f"DeLong (OOF AUROC meanHU vs meanHU+JA): {a1:.3f} vs {a2:.3f}, p={p_dl:.3
 
 print("\nReading: if (1) OOF AUROC(meanHU+JA) > meanHU AND (2)/(3) significant")
 print("-> JA adds independent value over density (option A survivable).")
-print("Otherwise -> JA and mean-HU are collinear equivalents (option B: drop the texture-superiority claim).")
+print("Otherwise -> JA and mean-HU are collinear equivalents (option B: make no claim of superiority over mean attenuation).")

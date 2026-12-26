@@ -1,4 +1,4 @@
-## make_Fig2.R  -- Fig 2: performance of the locked CT density feature
+## make_Fig2.R  -- Fig 2: performance of the CT modelling procedure and reproducibility of the locked density feature
 suppressPackageStartupMessages(library(pROC))
 ## ---- shared settings ----
 ## Run from the repository root: inputs are read from results/ and figures are written to figures/ (override with FIG_IN, FIG_OUT).
@@ -35,8 +35,8 @@ draw <- function() {
   plot(NA, xlim = 0:1, ylim = 0:1, xlab = "1 \u2212 Specificity", ylab = "Sensitivity")
   polygon(c(1 - sp, rev(1 - sp)), c(band[, 1], rev(band[, 3])), col = "#3B6B8833", border = NA)
   abline(0, 1, lty = 2, col = GREY); lines(1 - r$specificities, r$sensitivities, lwd = 2, col = BLUE, type = "S")
-  legend("bottomright", bty = "n", cex = 0.95, legend = sprintf("AUROC %.3f\n(95%% CI %.3f\u2013%.3f)", ci[2], ci[1], ci[3]))
-  letter("A")
+  legend("bottomright", inset = c(0, 0.05), bty = "n", cex = 0.95, legend = sprintf("AUROC %.3f\n(95%% CI: %.3f, %.3f)", ci[2], ci[1], ci[3]))
+  letter("a")
 
   v <- icc$icc[is.finite(icc$icc)]; lk <- icc$icc[icc$feature == LOCKED][1]; lo <- min(0.7, floor(min(v) * 20) / 20)
   h <- hist(v, breaks = seq(lo, 1, 0.025), plot = FALSE)
@@ -44,7 +44,7 @@ draw <- function() {
   abline(v = 0.75, lty = 2, col = GREY); abline(v = lk, lwd = 2, col = DKOR)
   text(lk, max(h$counts) * 1.12, sprintf("JointAverage\n%.3f", lk), pos = 2, col = DKOR, cex = 0.95)
   text(0.75, max(h$counts) * 0.6, "0.75\nthreshold", pos = 4, col = GREY, cex = 0.9)
-  letter("B")
+  letter("b")
 
   lp <- qlogis(pmin(pmax(pc, 1e-6), 1 - 1e-6))
   slope <- coef(glm(yc ~ lp, family = binomial()))[2]; intc <- coef(glm(yc ~ 1, offset = lp, family = binomial()))[1]
@@ -54,6 +54,6 @@ draw <- function() {
   abline(0, 1, lty = 2, col = GREY); lines(g, ob, lwd = 2, col = BLUE)
   rug(pc[yc == 1], side = 3, col = DKOR, ticksize = 0.03); rug(pc[yc == 0], side = 1, col = BLUE, ticksize = 0.03)
   legend("topleft", inset = c(0, 0.04), bty = "n", cex = 0.95, legend = sprintf("Slope %.2f\nIntercept %.2f\nBrier %.3f", slope, intc, mean((pc - yc)^2)))
-  letter("C")
+  letter("c")
 }
 save_fig("Fig2_performance", 7.2, 2.6, draw)

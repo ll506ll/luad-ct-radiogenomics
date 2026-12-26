@@ -33,8 +33,9 @@ DATA_ROOT/
 - **Accessed**: June 2026; NBIA manifest `manifest-1781704810989.tcia`.
 - **Licence**: CC BY 3.0.
 - **Clinical file**: `NSCLCR01Radiogenomic_DATA_LABELS_2018-05-22_1500-shifted.csv` (site, ground-glass category, survival).
-- **Prepared input for 08a**: `surv_internal88.csv` (id, score, time, event; 88 patients, 28 events). `score` is
-  JointAverage standardised with the frozen training values, (raw - 32.44) / 8.91.
+- **Prepared input for 08a**: `surv_internal88.csv` (id, score, time, event; 88 patients, 28 events), written by 08d and
+  included in `results/`. `score` is JointAverage standardised with the frozen training values, (raw - 32.44) / 8.91;
+  `time` is counted in days from CT to death or to the date last known alive.
 - **Cite**: Bakr S et al (2017) Data for NSCLC Radiogenomics (Version 4), TCIA; Bakr S et al (2018) Sci Data 5:180202,
   https://doi.org/10.1038/sdata.2018.202.
 
@@ -79,7 +80,7 @@ DATA_ROOT/
 ### #CPTAC-LUAD
 - **Source**: cBioPortal, study `luad_cptac_2020`; files `data_mrna_seq_rpkm.txt`, `data_protein_quantification.txt`.
 - **URL**: https://www.cbioportal.org/study/summary?id=luad_cptac_2020
-- **Accessed**: June 2026.
+- **Accessed**: June 2026. The RPKM values are already on a log2 scale; 3.2% are missing.
 - **Labels**: `CPTAC_labels.csv` (columns submitter_id_modified, axis), prepared from Roh et al. 2022, Table S14
   (26 proliferation-high, 56 TRU).
 

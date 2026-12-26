@@ -1,0 +1,4 @@
+"cohort","n","events","HR","CI_low","CI_high","p","C_index","C_SE","logrank_p"
+"internal_NSCLC-Radiogenomics",88,28,1.214,0.838,1.76,0.305,0.561,0.058,0.312
+"external_Lung1",51,45,1.101,0.718,1.688,0.66,0.543,0.052,0.718
+"external_Lung1_excl_LUNG1-089",50,45,1.035,0.672,1.596,0.875,NA,NA,NA

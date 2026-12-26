@@ -4,7 +4,7 @@
 ##
 ## For each LUAD Visium section, assigns spots to niches by marker module score,
 ## compares proliferation/RS module scores between tumour niche and the rest,
-## and correlates within-tumour local density (nCount = CT-density proxy) with
+## and correlates local transcript density within the tumour niche (nCount; not CT density) with
 ## the proliferation module score. All sections are reported.
 ##
 ## Input  : E-MTAB-13530 LUAD Visium sections (filtered_feature_bc_matrix.h5 +
@@ -111,7 +111,7 @@ rownames(WT) <- rownames(CT) <- NULL
 
 cat("\nPer-sample niche median scores:\n"); print(NT, row.names = FALSE)
 cat("\nTumour vs rest (one-sided Wilcoxon; d = median difference):\n"); print(WT, row.names = FALSE)
-cat("\nWithin-tumour density vs proliferation (Spearman):\n"); print(CT, row.names = FALSE)
+cat("\nTranscript density vs proliferation, tumour niche (Spearman):\n"); print(CT, row.names = FALSE)
 cat(sprintf("\nSections (n=%d): proliferation tumour>rest & p<0.05: %d/%d; density-proliferation positive & p<0.05: %d/%d\n",
             length(unique(WT$sample)),
             sum(WT$d_prolif > 0 & WT$p_prolif < 0.05), nrow(WT),

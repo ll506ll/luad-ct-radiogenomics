@@ -27,9 +27,10 @@ versions, and licences are listed in `DATA_SOURCES.md`. `results/` holds derived
 ├─ requirements.txt         # Python dependencies
 ├─ params/
 │  └─ Params_LUAD_CT.yaml   # frozen PyRadiomics parameters; do not edit
-├─ code/                    # analysis scripts 01a-08c, numbered by analysis arm
+├─ code/                    # analysis scripts 01a-08d, numbered by analysis arm
 │  ├─ figures/              # figure scripts (R)
 │  └─ additional/           # sensitivity, post hoc, and external analyses
+├─ protocols/               # dated, unregistered plans of the external analyses (original and translation)
 └─ results/                 # derived tables, the locked model, and figure inputs
 ```
 
@@ -99,8 +100,10 @@ Three points matter when reading these results:
 - `07c_depmap_dependency.R`: DepMap CRISPR dependency versus proliferation
 
 ### 08: Survival (Python, R)
-Run `08c` first and place its output in `DATA_ROOT/Lung1/`.
+Run `08c` and `08d` first and place their outputs in `DATA_ROOT/Lung1/` and `DATA_ROOT/NSCLC-Radiogenomics/`.
+Copies of both tables are in `results/`.
 - `08c_extract_lung1.py`: density score and survival table for Lung1
+- `08d_prepare_internal_survival.py`: density score and survival table for the internal cohort
 - `08a_survival_signature.R`: Cox models and Kaplan-Meier curves
 - `08b_survival_adjusted.R`: stage-adjusted Cox model (Lung1)
 
@@ -112,6 +115,10 @@ the repository root, and keep the order given within each item. Outputs are writ
 - `external_correlation.py`; then `export_external_expression.py`, `infer_subtypes.R`, `external_classification.py`: Moffitt and MAASTRO cohorts of Grossmann et al. 2017
 - `interval_sensitivity.py`: exclusion of patients with a long CT-to-surgery interval
 - `subtype_centring_check.R`, `subtype_centroid_crosscheck.R`, `subtype_auroc.py`: sensitivity of the imputed labels to the subtyping method (Table S12)
+- `projector_accuracy.R`: confusion tables of the projector against the published TCGA and CPTAC labels (Supplementary Methods S1)
+- `model_stability.py`: metrics of single repeats of the nested cross-validation, features kept in each outer fold, bootstrap
+  stability of the locked feature, AUROC by subgroup and institution, confidence intervals of the calibration measures
+- `internal_survival_m_stage.R`: N and M categories of the internal cohort and the Cox model without M1 disease
 - `_common.py`, `_grossmann.py`: helper functions, not run directly
 
 ## Figures
@@ -122,15 +129,17 @@ variables `FIG_IN` and `FIG_OUT` to use other folders. Fig 1 is a flow diagram a
 | Script | Figure | Inputs in `results/` |
 |---|---|---|
 | `make_Fig2.R` | Fig 2: ROC, segmentation ICC, calibration | `nestedCV_oof_mean_per_patient.csv`, `eroded_voi_icc_results.csv`, `calibrated_oof_per_patient.csv` |
-| `make_Fig3.R` | Fig 3: proliferation programmes, density-proliferation association, key genes, CT cases, replication stress | `CPTAC_` and `TCGA_GSVA_hallmark_DepHigh_vs_TRU.csv`, `CPTAC_` and `TCGA_key_proliferation_genes.csv`, `imaging_proliferation_perTumor.csv`, `Fig3D_ct_cases.tif`, `repstress_results.csv` |
-| `make_Fig4.R` | Fig 4: drug sensitivity, dependency, survival | `drug_mechanism_panel.csv`, `depmap_dependency_results.csv`, `surv_Lung1_51.csv` |
+| `make_Fig3.R` | Fig 3: ground-glass content, reconstruction kernel, adjusted odds ratios, external classification | `modeling_table_88.csv`, `ct_series_headers_88.csv`, `additional/confounding_lrt.csv`, `additional/external_classification.csv` |
+| `make_Fig4.R` | Fig 4: proliferation programmes, density-proliferation association, CT cases | `CPTAC_` and `TCGA_GSVA_hallmark_DepHigh_vs_TRU.csv`, `imaging_proliferation_perTumor.csv`, `Fig4c_ct_cases.tif` |
 | `make_FigS1.R` | Fig S1: cross-site behaviour | `crosssite_predictions.csv` |
 | `make_FigS2.R` | Fig S2: acquisition parameters | `modeling_table_88.csv`, `ct_series_headers_88.csv`, `imaging_proliferation_perTumor.csv`, `nestedCV_oof_mean_per_patient.csv` |
-| `make_FigS3.R` | Fig S3: decision curve | `calibrated_oof_per_patient.csv`, `baseline_oof_per_patient.csv` |
+| `make_FigS3.R` | Fig S3: key genes, replication-stress signatures | `CPTAC_` and `TCGA_key_proliferation_genes.csv`, `repstress_results.csv` |
 | `make_FigS4.R` | Fig S4: single-cell and spatial context | `sc_compartment_proliferation.csv`, `spatial_density_prolif_corr.csv` |
+| `make_FigS5.R` | Fig S5: drug sensitivity, dependency, survival | `drug_mechanism_panel.csv`, `depmap_dependency_results.csv`, `surv_Lung1_51.csv` |
+| `make_FigS6.R` | Fig S6: decision curve | `calibrated_oof_per_patient.csv`, `baseline_oof_per_patient.csv` |
 
-A few summary values are entered in the scripts rather than read from a file: Fig S1B-C
-(from 03e) and the ground-glass-adjusted correlation in Fig 3B (from `kernel_ggo_adjustment.py`).
+A few summary values are entered in the scripts rather than read from a file: Fig S1b-c
+(from 03e) and the ground-glass-adjusted correlation in Fig 4b (from `kernel_ggo_adjustment.py`).
 
 ## Results
 | File | Produced by |
@@ -138,24 +147,27 @@ A few summary values are entered in the scripts rather than read from a file: Fi
 | `modeling_table_88.csv` | 03a (kernel and manufacturer of the segmented series) |
 | `seg_referenced_ct_params.csv` | 02a |
 | `ct_series_headers_88.csv` | DICOM headers of the segmented series |
-| `RIDER_stable_features.txt` | 02e |
+| `RIDER_ICC_results.csv`, `RIDER_stable_features.txt` | 02e |
 | `nestedCV_oof_mean_per_patient.csv` | 03b |
 | `signature_locked_v2.json` (locked model), `calibrated_oof_per_patient.csv` | 03c |
 | `crosssite_predictions.csv` | 03d |
 | `baseline_oof_per_patient.csv` | 03g |
 | `eroded_voi_icc_results.csv` | 04d |
-| `repstress_results.csv` | 05a |
+| `repstress_results.csv` | 05a (Fig S3b draws 95% intervals derived from the coefficient and its p value, n - 3 degrees of freedom) |
 | `CPTAC_GSVA_hallmark_DepHigh_vs_TRU.csv`, `CPTAC_key_proliferation_genes.csv` | 05b (prefix added) |
 | `TCGA_GSVA_hallmark_DepHigh_vs_TRU.csv`, `TCGA_key_proliferation_genes.csv` | 05c (prefix added) |
 | `imaging_proliferation_perTumor.csv` | 05d |
 | `sc_compartment_proliferation.csv` | 06b |
 | `spatial_density_prolif_corr.csv` | 06d |
-| `drug_mechanism_panel.csv` | 07a, 07b (compiled) |
+| `drug_mechanism_panel.csv` | 07a, 07b (compiled); the VE821 and MK-8776 rows were added from `Supplementary_Data_1.docx`, which gives the effect size only, so their other columns are NA |
 | `depmap_dependency_results.csv` | 07c |
 | `surv_Lung1_51.csv` | 08c (CC BY-NC 3.0) |
+| `surv_internal88.csv` | 08d |
+| `survival_signature_results.csv` | 08a |
+| `survival_adjusted_results.csv` | 08b |
 | `marker_symbol_to_entrez.csv` | marker symbols of Roh et al. Table S10 mapped to Entrez Gene with MyGene.info |
 | `additional/` | scripts in `code/additional/` |
-| `Fig3D_ct_cases.tif` | CT images of two NSCLC-Radiogenomics patients |
+| `Fig4c_ct_cases.tif` | CT images of two NSCLC-Radiogenomics patients |
 | `Supplementary_Data_1.docx` | complete GDSC2 (198) and CTRP2 (545) drug panels, both bulk cohorts |
 
 ## Requirements
@@ -165,11 +177,11 @@ A few summary values are entered in the scripts rather than read from a file: Fi
   scikit-learn (< 1.10; the scripts use `penalty="l1"`), pandas, numpy, scipy; see `requirements.txt`
 
 ## Reproducibility
-- Random seeds are fixed: 42 for modelling, single-cell, and spatial scripts, and 1 for the
+- Random seeds are fixed: 42 for data splits, resampling, single-cell, and spatial scripts, and 1 for the
   background sampling in 01d. The remaining scripts use no random numbers.
 - The L1 logistic regression (liblinear) in 03b-03e has no seed of its own, so a rerun can differ slightly: reruns of the
   nested cross-validation gave out-of-fold AUROCs of 0.733 to 0.743. The predictions reported in the article (0.742) are
-  `results/nestedCV_oof_mean_per_patient.csv`; `interval_sensitivity.py` sets the solver seed and reproduces 0.742.
+  `results/nestedCV_oof_mean_per_patient.csv`; `interval_sensitivity.py` and `model_stability.py` set the solver seed and reproduce 0.742.
 - `params/Params_LUAD_CT.yaml` is the frozen extraction configuration and must not be changed; 02b and 02e set
   the same values inside the script, and 08c sets its resampling, interpolation, bin width, and mask label.
 - Data versions, including the DepMap release, are recorded in `DATA_SOURCES.md`.

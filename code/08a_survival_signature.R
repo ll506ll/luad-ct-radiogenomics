@@ -1,6 +1,6 @@
 ## ============================================================
 ## 08a_survival_signature.R
-## Survival arm - density signature vs overall survival (internal + external)
+## Survival arm - density score vs overall survival (internal + external)
 ##
 ## Evaluates the locked CT density score as an overall-survival predictor in the
 ## internal cohort (NSCLC-Radiogenomics) and an external cohort (Lung1), using a
@@ -13,7 +13,7 @@
 ## Input  : surv_internal88.csv, surv_Lung1_51.csv (columns: id, score, time, event)
 ##            Sources/versions: see DATA_SOURCES.md (#NSCLC-Radiogenomics, #Lung1)
 ## Output : survival_signature_results.csv, per-cohort console summaries
-## Role   : survival arm - density signature prognostic evaluation
+## Role   : survival arm - density score prognostic evaluation
 ## Method : continuous Cox (HR per +1 training SD); Harrell C-index; frozen-median
 ##          KM/log-rank. deterministic
 ## Deps   : install.packages("survival")

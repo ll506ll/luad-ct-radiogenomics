@@ -2,9 +2,9 @@
 ## 03g_nonradiomics_baseline.py
 ## Imaging arm - non-radiomics comparators (ARISE rec. 12)
 ##
-## Fits simple non-texture baselines (mean CT attenuation; tumour volume) with
-## the same nested-CV + CV-OOF Platt calibration as the locked signature, to
-## support the added-value comparison against the GLCM texture signature at the
+## Fits simple single-measure baselines (mean CT attenuation; tumour volume) with
+## the same nested-CV + CV-OOF Platt calibration as the locked model, to
+## support the added-value comparison against the CT density model at the
 ## discrimination (AUROC/AUPRC) and clinical-utility (decision curve) levels.
 ##
 ## Input  : modeling_table_88.csv (PatientID, label, include_primary,
@@ -73,4 +73,4 @@ for name, col in [("meanHU", meanHU_col), ("volume", vol_col)]:
 
 out.to_csv("baseline_oof_per_patient.csv", index=False, encoding="utf-8-sig")
 print("\nWrote baseline_oof_per_patient.csv")
-print("Reference (locked GLCM signature, from 03b/03g): AUROC 0.742, AUPRC 0.442")
+print("Reference (nested modelling procedure, from 03b): AUROC 0.742, AUPRC 0.442")

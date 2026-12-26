@@ -22,9 +22,9 @@ draw <- function() {
   o <- c(Malignant = "Malignant", "Normal\nepithelial" = "Epi_normal", Immune = "Immune", Stromal = "Stroma"); o <- o[o %in% comp$compartment]
   i <- match(o, comp$compartment); M <- rbind(comp$TOP2Apos_pct[i], comp$MKI67pos_pct[i])
   barplot(M, beside = TRUE, col = c(BLUE, ORANGE), ylim = c(0, max(M) * 1.15), names.arg = rep("", length(o)), ylab = "Positive cells (%)") -> b; mtext(names(o), 1, ifelse(grepl("\n", names(o)), 1.3, 0.6), at = colMeans(b), cex = 0.65)
-  legend("topright", bty = "n", fill = c(BLUE, ORANGE), legend = expression(italic(TOP2A)*"+", italic(MKI67)*"+"), cex = 0.95); letter("A")
+  legend("topright", bty = "n", fill = c(BLUE, ORANGE), legend = expression(italic(TOP2A)*"+", italic(MKI67)*"+"), cex = 0.95); letter("a")
   cs <- corr[order(corr$rho_density), ]; s <- cs$p_density < 0.05
   b <- barplot(cs$rho_density, names.arg = sub("_T1$", "", cs$sample), col = ifelse(s, BLUE, "grey80"), ylim = c(-0.1, max(cs$rho_density) * 1.25), xlab = "Tissue section", ylab = "Spearman \u03c1, transcript density\nvs proliferation")
-  abline(h = 0, col = GREY); legend("topleft", bty = "n", fill = c(BLUE, "grey80"), legend = c("p < 0.05", "Not significant"), cex = 0.95); letter("B")
+  abline(h = 0, col = GREY); legend("topleft", bty = "n", fill = c(BLUE, "grey80"), legend = c("p < 0.05", "Not significant"), cex = 0.95); letter("b")
 }
 save_fig("FigS4_singlecell_spatial", 7.2, 2.9, draw)

@@ -108,7 +108,7 @@ lines(pts, nb_none, lwd = 1.5, col = "grey70", lty = 3)
 if (!is.null(nb_base)) {
   legend("topright", bty = "n", lwd = c(2,2,1.5,1.5), lty = c(1,1,2,3),
          col = c("#2c6fbb","#e08214","grey40","grey70"),
-         legend = c("GLCM signature","Mean attenuation","Treat all","Treat none"))
+         legend = c("L1 model, locked penalty","Mean attenuation","Treat all","Treat none"))
 } else {
   legend("topright", bty = "n", lwd = c(2, 1.5, 1.5), lty = c(1, 2, 3),
          col = c("#2c6fbb", "grey40", "grey70"), legend = c("Model", "Treat all", "Treat none"))

@@ -5,7 +5,7 @@
 ## Computes per-feature absolute-agreement ICC(A,1) between original-VOI and
 ## eroded-VOI features (from 04c_eroded_voi_extract.py), matching Zwanenburg et al.
 ## (Sci Rep 2019): icc(model="twoway", type="agreement", unit="single").
-## Small lesions are excluded by tumour volume; the locked signature feature is
+## Small lesions are excluded by tumour volume; the locked feature is
 ## reported specifically.
 ##
 ## Input  : eroded_voi_features.csv (case_id, feature, original, eroded)
@@ -17,7 +17,7 @@
 ## Env    : R 4.4.2. No data redistributed here; see DATA_SOURCES.md.
 ## ============================================================
 
-LOCKED  <- "original_glcm_JointAverage"   # locked signature feature
+LOCKED  <- "original_glcm_JointAverage"   # locked feature
 THRESH  <- c(0.75, 0.80, 0.85)            # 0.75 = pipeline threshold, 0.85 = Crombe threshold
 VOLMIN  <- 1000                            # mm^3 = 1 cm^3 (exclude small lesions, as in Crombe)
 VOLFEAT <- "original_shape_VoxelVolume"
@@ -75,7 +75,7 @@ cat(sprintf("  ICC median %.3f  [IQR %.3f-%.3f]\n",
 
 lock <- res[res$feature == LOCKED, ]
 if (nrow(lock) == 0) lock <- res[grepl("JointAverage", res$feature, ignore.case = TRUE), ]
-cat("\n--- Locked signature feature ---\n")
+cat("\n--- Locked feature ---\n")
 if (nrow(lock)) {
   for (i in seq_len(nrow(lock)))
     cat(sprintf("  %s : ICC = %.3f (95%% CI %.3f-%.3f, n=%d)\n",
