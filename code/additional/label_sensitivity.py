@@ -128,13 +128,15 @@ print(F.round(3).to_string())
 # detection rate of the marker genes per tumour, as a possible link between tissue quality, labels and CT
 d["marker_detection"] = 1 - missing[g.index.isin(set().union(*SETS.values()))].mean().values
 P = primary(d)
-print("Marker genes detected per tumour, median by label:", P.groupby("y").marker_detection.median().round(3).to_dict(),
-      "Mann-Whitney p =", round(stats.mannwhitneyu(P.marker_detection[P.y == 1], P.marker_detection[P.y == 0]).pvalue, 2))
+high, tru = P.marker_detection[P.y == 1], P.marker_detection[P.y == 0]
+by_label = [dict(test="median", variable="DepHigh", estimate=high.median()), dict(test="median", variable="TRU", estimate=tru.median()),
+            dict(test="Mann-Whitney", variable="DepHigh vs TRU", p=stats.mannwhitneyu(high, tru).pvalue)]
 rows_d = [dict(test="Spearman", variable=f, estimate=stats.spearmanr(P.marker_detection, P[f])[0], p=stats.spearmanr(P.marker_detection, P[f])[1])
           for f in ("JA", "Mean", "gg")]
 for base in (["gg"], ["gg", "log_volume", "sharp"]):
     k = lrt(P, base + ["marker_detection"], "JA")
     rows_d.append(dict(test="odds ratio of JA", variable="adjusted for " + k["adjusted_for"], estimate=k["OR"], lo=k["lo"], hi=k["hi"], p=k["p"]))
+rows_d += by_label
 pd.DataFrame(rows_d).to_csv(f"{OUT}/marker_detection.csv", index=False)
 print(pd.DataFrame(rows_d).round(3).to_string())
 T = pd.DataFrame(rows)
