@@ -70,11 +70,14 @@ Run `03g` before `03f`.
 - `03f_calibration_dca.R`: calibration and decision-curve analysis
 - `03h_incremental_JA_over_meanHU.py`: JointAverage added to mean attenuation
 
-Three points matter when reading these results:
+Four points matter when reading these results:
 - The nested cross-validation estimates the performance of the whole modelling procedure,
   with features reselected in every training fold, not that of the locked single feature.
 - Calibration and decision curves come from the L1 model at the locked penalty; pruning and
   standardisation used all 84 patients, so they may be optimistic.
+- `drop_correlated` in 03b-03d compares a feature already removed with those after it. Preventing this gave an AUROC of 0.736
+  instead of 0.742 (mean of single repeats 0.721 with both rules) and the same locked feature and coefficient
+  (`same_fold_comparison.py`); the published rule is kept.
 - Reconstruction-kernel analyses use the kernel of the segmented series
   (`seg_referenced_ct_params.csv`, from 02a).
 
@@ -110,11 +113,17 @@ Copies of both tables are in `results/`.
 ### Additional analyses (`code/additional/`)
 Sensitivity, post hoc, and external analyses. Set `DATA_ROOT` as an environment variable or in the scripts, run from
 the repository root, and keep the order given within each item. Outputs are written to `results/additional/`.
-- `kernel_ggo_adjustment.py`: density-proliferation correlation and classification adjusted for volume, ground-glass category, kernel, and sex; power simulation
+- `kernel_ggo_adjustment.py`: density-proliferation correlation and classification adjusted for volume, ground-glass category, kernel, sex, and contrast; power simulation
+- `same_fold_comparison.py`: modelling procedure and simple logistic models in the same outer folds, with paired bootstrap
+  differences; also the procedure with the alternative pruning rule (Table S13). The main measure is the AUROC of predictions
+  averaged over repeats, with pairs of patients that have identical predictors counted as ties (reason in the script header)
 - `robust_density.py`: mean and median attenuation as alternatives to JointAverage
 - `external_correlation.py`; then `export_external_expression.py`, `infer_subtypes.R`, `external_classification.py`: Moffitt and MAASTRO cohorts of Grossmann et al. 2017
 - `interval_sensitivity.py`: exclusion of patients with a long CT-to-surgery interval
 - `subtype_centring_check.R`, `subtype_centroid_crosscheck.R`, `subtype_auroc.py`: sensitivity of the imputed labels to the subtyping method (Table S12)
+- `label_sensitivity.py`: imputed labels and results with other imputation rules on one set of genes, after gene filtering,
+  after median-centring, and without low-confidence labels (Tables 3 and S14); marker genes detected per tumour;
+  needs `subtype_centring_check.R` output
 - `projector_accuracy.R`: confusion tables of the projector against the published TCGA and CPTAC labels (Supplementary Methods S1)
 - `model_stability.py`: metrics of single repeats of the nested cross-validation, features kept in each outer fold, bootstrap
   stability of the locked feature, AUROC by subgroup and institution, confidence intervals of the calibration measures
@@ -128,18 +137,17 @@ variables `FIG_IN` and `FIG_OUT` to use other folders. Fig 1 is a flow diagram a
 
 | Script | Figure | Inputs in `results/` |
 |---|---|---|
-| `make_Fig2.R` | Fig 2: ROC, segmentation ICC, calibration | `nestedCV_oof_mean_per_patient.csv`, `eroded_voi_icc_results.csv`, `calibrated_oof_per_patient.csv` |
+| `make_Fig2.R` | Fig 2: ROC, segmentation ICC, calibration | `nestedCV_oof_mean_per_patient.csv`, `eroded_voi_icc_results.csv`, `calibrated_oof_per_patient.csv`; writes `additional/nested_auroc_ci.csv` (AUROC with stratified bootstrap interval) |
 | `make_Fig3.R` | Fig 3: ground-glass content, reconstruction kernel, adjusted odds ratios, external classification | `modeling_table_88.csv`, `ct_series_headers_88.csv`, `additional/confounding_lrt.csv`, `additional/external_classification.csv` |
-| `make_Fig4.R` | Fig 4: proliferation programmes, density-proliferation association, CT cases | `CPTAC_` and `TCGA_GSVA_hallmark_DepHigh_vs_TRU.csv`, `imaging_proliferation_perTumor.csv`, `Fig4c_ct_cases.tif` |
-| `make_FigS1.R` | Fig S1: cross-site behaviour | `crosssite_predictions.csv` |
+| `make_Fig4.R` | Fig 4: proliferation programmes, density-proliferation association, CT cases | `CPTAC_` and `TCGA_GSVA_hallmark_DepHigh_vs_TRU.csv`, `imaging_proliferation_perTumor.csv`, `additional/imaging_proliferation_partial.csv`, `Fig4c_ct_cases.tif` |
+| `make_FigS1.R` | Fig S1: cross-site behaviour | `crosssite_predictions.csv`, `additional/subgroup_auroc.csv` |
 | `make_FigS2.R` | Fig S2: acquisition parameters | `modeling_table_88.csv`, `ct_series_headers_88.csv`, `imaging_proliferation_perTumor.csv`, `nestedCV_oof_mean_per_patient.csv` |
 | `make_FigS3.R` | Fig S3: key genes, replication-stress signatures | `CPTAC_` and `TCGA_key_proliferation_genes.csv`, `repstress_results.csv` |
 | `make_FigS4.R` | Fig S4: single-cell and spatial context | `sc_compartment_proliferation.csv`, `spatial_density_prolif_corr.csv` |
 | `make_FigS5.R` | Fig S5: drug sensitivity, dependency, survival | `drug_mechanism_panel.csv`, `depmap_dependency_results.csv`, `surv_Lung1_51.csv` |
 | `make_FigS6.R` | Fig S6: decision curve | `calibrated_oof_per_patient.csv`, `baseline_oof_per_patient.csv` |
 
-A few summary values are entered in the scripts rather than read from a file: Fig S1b-c
-(from 03e) and the ground-glass-adjusted correlation in Fig 4b (from `kernel_ggo_adjustment.py`).
+The summary values of Fig S1c (from 03e) are entered in the script rather than read from a file.
 
 ## Results
 | File | Produced by |
@@ -147,6 +155,7 @@ A few summary values are entered in the scripts rather than read from a file: Fi
 | `modeling_table_88.csv` | 03a (kernel and manufacturer of the segmented series) |
 | `seg_referenced_ct_params.csv` | 02a |
 | `ct_series_headers_88.csv` | DICOM headers of the segmented series |
+| `contrast_agent_mapping.csv` | Each distinct Contrast/Bolus Agent entry, classified by hand (intravenous iodinated, oral) |
 | `RIDER_ICC_results.csv`, `RIDER_stable_features.txt` | 02e |
 | `nestedCV_oof_mean_per_patient.csv` | 03b |
 | `signature_locked_v2.json` (locked model), `calibrated_oof_per_patient.csv` | 03c |
@@ -177,6 +186,8 @@ A few summary values are entered in the scripts rather than read from a file: Fi
   scikit-learn (< 1.10; the scripts use `penalty="l1"`), pandas, numpy, scipy; see `requirements.txt`
 
 ## Reproducibility
+- Confidence intervals of adjusted odds ratios in the imaging cohort are profile-likelihood intervals; those in
+  `external_classification.csv` are Wald intervals.
 - Random seeds are fixed: 42 for data splits, resampling, single-cell, and spatial scripts, and 1 for the
   background sampling in 01d. The remaining scripts use no random numbers.
 - The L1 logistic regression (liblinear) in 03b-03e has no seed of its own, so a rerun can differ slightly: reruns of the

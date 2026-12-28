@@ -27,7 +27,9 @@ pr <- function(x, y, z) { e <- function(v) resid(lm(rank(v) ~ rank(z))); r <- co
 pt_ <- stats::pt
 k <- is.finite(pt$JA) & is.finite(pt$prolif_meta) & is.finite(pt$VOL); pt <- pt[k, ]
 v1 <- pr(pt$JA, pt$prolif_meta, pt$VOL); u <- suppressWarnings(cor.test(pt$JA, pt$prolif_meta, method = "spearman"))
-GG_RHO <- 0.174; GG_P <- 0.11   # adjusted for volume + ground-glass category: imaging_prolif_partial.csv
+add <- function(f) if (file.exists(src(f))) src(f) else file.path(FIG_IN, "additional", basename(f))
+pc <- read.csv(add("results/additional/imaging_proliferation_partial.csv"))   # adjusted for volume and ground-glass category
+pc <- pc[pc$subset == "all" & pc$endpoint == "prolif_meta" & pc$adjusted_for == "VOL + gg", ]; stopifnot(nrow(pc) == 1, pc$n == nrow(pt)); GG_RHO <- pc$rho; GG_P <- pc$p
 cat(sprintf("unadjusted %.3f (p=%.3f); volume-adjusted %.3f (p=%.4f)\n", u$estimate, u$p.value, v1[1], v1[2]))
 two_leg <- function(pos, ...) legend(pos, bty = "n", fill = c(BLUE, ORANGE), legend = c("CPTAC", "TCGA"), cex = 0.92, ...)
 

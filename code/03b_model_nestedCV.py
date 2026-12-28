@@ -76,7 +76,10 @@ X = df[feat_cols].values.astype(float)
 # ---------- training-fold pipeline ----------
 def drop_correlated(Xtr, ytr, cols, thresh=CORR_THRESH):
     """Within the training fold, for each |r|>thresh pair drop one (keep the
-    feature with higher univariate AUC). Returns the kept column indices."""
+    feature with higher univariate AUC). Returns the kept column indices.
+    Note: a feature that has just been dropped is still compared with the features
+    after it. Stopping there instead gives the same locked feature and an AUROC of
+    0.736 instead of 0.742 (code/additional/same_fold_comparison.py)."""
     C = np.corrcoef(Xtr, rowvar=False)
     n = Xtr.shape[1]
     # univariate AUC (which one to keep)

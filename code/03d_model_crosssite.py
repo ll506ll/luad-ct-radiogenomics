@@ -43,6 +43,9 @@ print("site x label:")
 print(pd.crosstab(df["site"], df["label"]))
 
 def drop_correlated(Xtr, ytr, thresh=CORR_THRESH):
+    """Note: a feature that has just been dropped is still compared with the features
+    after it. Stopping there instead gives the same locked feature and an AUROC of
+    0.736 instead of 0.742 (code/additional/same_fold_comparison.py)."""
     # within training fold: for each |r|>thresh pair, drop one (keep higher univariate AUC)
     C = np.corrcoef(Xtr, rowvar=False); n = Xtr.shape[1]
     aucs = np.array([roc_auc_score(ytr, Xtr[:,j]) if len(np.unique(Xtr[:,j]))>1 else .5

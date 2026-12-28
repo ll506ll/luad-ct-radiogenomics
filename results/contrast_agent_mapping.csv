@@ -1,0 +1,31 @@
+contrast_agent,iv_iodinated,oral_agent,note
+100 ML OMNI 300,1,0,
+100MLS ISOVUE370,1,0,
+300cc oral & 70 ML 370,1,1,370 read as an iodinated agent of 370 mg I/mL
+75ML OMNI 350,1,0,
+APPLIED,1,0,"contrast recorded, agent not named"
+CONTRAST,1,0,"contrast recorded, agent not named"
+DIL GASTRO-515ML & ISO 370 100ML,1,1,
+H2O & VISIPAQUE,1,1,
+ISOVUE 300,1,0,
+ISOVUE 300 80CC,1,0,
+Isovue 370,1,0,
+ISOVUE300/115ML,1,0,
+isovue300/89ml,1,0,
+OMNI 350,1,0,
+OMNI300 65mL,1,0,
+OMNI300 65ML,1,0,
+OMNI300 90ML,1,0,
+OMNI350/49ML,1,0,
+OMNIPAQUE,1,0,
+Omnipaque 350,1,0,
+OMNIPAQUE 350,1,0,
+OMNIPAQUE 65,1,0,
+Optiray 350,1,0,
+ULTRAVIST 300,1,0,
+VISIPAQUE 65 CC,1,0,
+VOLUMEN & OMNI300 120mL,1,1,
+WATER,0,1,oral water only; study descriptions of all four scans say without contrast
+WATER & OMNI300 65mL,1,1,
+WATER & OMNI300 65ML,1,1,
+WATER & OMNIPAQUE,1,1,

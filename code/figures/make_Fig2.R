@@ -27,6 +27,7 @@ r <- roc(y, p, quiet = TRUE, direction = "<")
 set.seed(42); ci <- as.numeric(ci.auc(r, method = "bootstrap", boot.n = 2000, progress = "none"))
 ci[2] <- as.numeric(auc(r))   # ci.auc(method = "bootstrap") returns the bootstrap MEDIAN in [2]; report the AUROC itself
 cat(sprintf("AUROC %.4f (%.4f-%.4f)\n", ci[2], ci[1], ci[3]))
+if (FIG_IN == "results") write.csv(data.frame(AUROC = ci[2], lo = ci[1], hi = ci[3], method = "pROC ci.auc, stratified bootstrap, 2000 resamples, seed 42"), "results/additional/nested_auroc_ci.csv", row.names = FALSE)
 sp <- seq(0, 1, 0.01)
 set.seed(42); band <- ci.se(r, specificities = sp, boot.n = 2000, progress = "none")
 

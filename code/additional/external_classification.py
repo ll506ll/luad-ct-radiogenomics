@@ -45,7 +45,7 @@ def run(name, cohort, m, label="state"):
         r = dict(analysis=name, cohort=cohort, n_high=y.sum(), n_TRU=len(y) - y.sum(), feature=f, AUROC=auroc(y, x),
                  lo=np.percentile(b, 2.5), hi=np.percentile(b, 97.5))
         if f != "log_volume":
-            t = lrt(q, ["log_volume"], f)
+            t = lrt(q, ["log_volume"], f, interval="wald")
             r.update(OR_adj_volume=t["OR"], OR_lo=t["lo"], OR_hi=t["hi"], LRT_p=t["p"])
         rows.append(r)
 

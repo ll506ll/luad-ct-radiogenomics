@@ -1,0 +1,2 @@
+"AUROC","lo","hi","method"
+0.741935483870968,0.631231671554252,0.842375366568915,"pROC ci.auc, stratified bootstrap, 2000 resamples, seed 42"

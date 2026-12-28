@@ -1,0 +1,8 @@
+variant,n,positive,AUROC_JA,AUROC_Mean
+minimum (published labels),68,16,0.796875,0.7824519230769231
+imputation: minimum,68,16,0.796875,0.7824519230769231
+imputation: lowest detected value of the gene,68,18,0.7866666666666666,0.77
+imputation: gene median,68,16,0.7548076923076923,0.7548076923076923
+gene filter: detected in >=50%,68,24,0.6799242424242424,0.6799242424242424
+gene filter: detected in >=80%,68,26,0.684981684981685,0.6858974358974359
+median centring (Table S12),68,30,0.7096491228070175,0.6973684210526315

@@ -16,8 +16,10 @@ base_par <- function(...) par(mar = c(3.8, 4.9, 1.8, 0.6), mgp = c(2.6, 0.6, 0),
                               cex = 0.72, cex.axis = 0.95, cex.lab = 1, ...)
 letter <- function(l) mtext(l, side = 3, line = 0.4, at = grconvertX(0.015, "nfc", "user"), adj = 0, font = 2, cex = 0.95)
 PRED <- src("results/crosssite_predictions.csv")   # columns dir, y, p
-## Panels b and c are summary values carried over from make_FigS1_crosssite.R
-WITHIN <- c(Stanford = 0.695, VA = 0.760); DOWN <- c(0.754, 0.737); DOWN_SD <- 0.058
+add <- function(f) if (file.exists(src(f))) src(f) else file.path(FIG_IN, "additional", basename(f))
+sg <- read.csv(add("results/additional/subgroup_auroc.csv")); WITHIN <- setNames(sg$AUROC, sg$subset)[c("Stanford", "VA")]   # panel b
+## Panel c: summary of the down-sampling printed by 03e_crosssite_robustness.py
+DOWN <- c(0.754, 0.737); DOWN_SD <- 0.058
 
 d <- read.csv(PRED, fileEncoding = "UTF-8-BOM"); if (!"dir" %in% names(d)) names(d)[1] <- "dir"
 D <- c("VA->Stanford", "Stanford->VA"); stopifnot(all(D %in% d$dir))
