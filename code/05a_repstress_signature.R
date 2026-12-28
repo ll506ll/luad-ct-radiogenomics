@@ -6,7 +6,7 @@
 ## the proliferative molecular state (DepHigh = Roh-2022 S3 u S4) relative to TRU
 ## (S5), and whether any elevation survives adjustment for a proliferation
 ## metagene. Two established RS signatures are used: repstress (Takahashi 2022,
-## 17 genes) and oncoRS6 (Dreyer 2022, 6 non-cell-cycle genes), each scored as
+## 17 genes) and oncoRS6 (Guerrero Llobet 2022, 6 non-cell-cycle genes), each scored as
 ## the cohort-internal mean of per-gene z-scores.
 ##
 ## Input  : CPTAC mRNA (log2 RPKM) + CPTAC labels (axis: DepHigh/TRU; Roh S14
@@ -53,7 +53,7 @@ dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 REPSTRESS_POS <- c("AURKB","CCNA2","GINS1","LIG3","MTF2","ORC6","PRPS1","SRSF1",
                    "SUV39H1","TNPO2","GADD45G","POLA1","RFC5","RMI1","RRM1")
 REPSTRESS_NEG <- c("POLD4","POLE4")
-## oncoRS6, Dreyer 2022 (6 genes); C8ORF33 also annotated as CCDC167 in some matrices
+## oncoRS6, Guerrero Llobet 2022 (6 genes). The fallback CCDC167 is a different gene; it is not used if C8ORF33 is present
 ONCORS6       <- c("NAT10","DDX27","ZNF48","C8ORF33","MOCS3","MPP6")
 ONCORS6_ALIAS <- list(C8ORF33 = c("C8ORF33","CCDC167"))
 ## proliferation metagene (adjustment covariate; same set as the GSVA analysis)

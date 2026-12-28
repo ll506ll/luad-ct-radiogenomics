@@ -1,5 +1,5 @@
 # Python dependencies. Install with: pip install -r requirements.txt
-# PyRadiomics is pinned to the version used for feature extraction; the other entries are minimum versions.
+# PyRadiomics is pinned to the version used for feature extraction; the other entries are version limits.
 
 # Feature extraction and modelling
 pyradiomics==3.1.0
@@ -9,7 +9,7 @@ scipy>=1.7
 pandas>=1.3
 scikit-learn>=1.0,<1.10
 PyYAML>=6.0
-pingouin
+pingouin<0.6
 matplotlib
 openpyxl
 

@@ -35,10 +35,10 @@ draw <- function() {
   legend("topright", bty = "n", pch = c(21, 24), pt.bg = c(BLUE, ORANGE), legend = c("GDSC2", "CTRP2"), cex = 0.95, horiz = TRUE); letter("a")
 
   G <- c("ATR", "CHEK1", "WEE1", "CHEK2", "CDK4", "CDK6", "CCND1"); i <- match(G, dep$gene); rho <- dep$rho[i]; p <- dep$p_cor[i]
-  b <- barplot(rho, col = c(rep(BLUE, 3), "#9DB8C9", rep("grey80", 3)), ylim = c(-0.42, 0.2), ylab = "Spearman \u03c1, gene effect\nvs proliferation (n = 51)")
+  b <- barplot(rho, col = c(rep(BLUE, 4), rep("grey80", 3)), ylim = c(-0.42, 0.2), ylab = "Spearman \u03c1, gene effect\nvs proliferation (n = 51)")
   axis(1, b, G, font = 3, tick = FALSE, las = 2, line = -0.6, cex.axis = 0.9); abline(h = 0, col = GREY)
   text(b, pmin(rho, 0), ifelse(p < 0.05, "*", ""), pos = 1, offset = 0.3, cex = 1.3)
-  legend("topleft", bty = "n", fill = c(BLUE, "#9DB8C9", "grey80"), legend = c("Pre-specified checkpoint", "Not pre-specified", "CDK4/6 control"), cex = 0.88); letter("b")
+  legend("topleft", bty = "n", fill = c(BLUE, "grey80"), legend = c("Checkpoint", "CDK4/6 axis"), cex = 0.88); letter("b")
 
   g <- factor(ifelse(s$score >= TRAIN_MEDIAN, "High", "Low"), c("Low", "High")); S <- Surv(s$time / 365.25 * 12, s$event); fit <- survfit(S ~ g)
   cx <- summary(coxph(S ~ s$score)); lr <- survdiff(S ~ g); lp <- pchisq(lr$chisq, 1, lower.tail = FALSE)

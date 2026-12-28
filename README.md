@@ -100,7 +100,7 @@ Four points matter when reading these results:
 
 ### 07: Drug sensitivity and genetic dependency (R)
 - `07a_oncoPredict_gdsc2.R`, `07b_oncoPredict_ctrp2.R`: imputed drug sensitivity
-- `07c_depmap_dependency.R`: DepMap CRISPR dependency versus proliferation
+- `07c_depmap_dependency.R`: DepMap CRISPR dependency versus proliferation, single genes and a post hoc composite of WEE1, ATR, and CHEK1
 
 ### 08: Survival (Python, R)
 Run `08c` and `08d` first and place their outputs in `DATA_ROOT/Lung1/` and `DATA_ROOT/NSCLC-Radiogenomics/`.
@@ -182,8 +182,9 @@ The summary values of Fig S1c (from 03e) are entered in the script rather than r
 ## Requirements
 - **R 4.4.2**: GSVA 2.0.7, limma 3.62.2, Seurat 5.5.0, SeuratObject 5.4.0, survival 3.8-3, ppcor 1.1,
   oncoPredict 1.2, data.table 1.18.4, irr, readxl, dplyr, pROC, tiff
-- **Python 3**: pyradiomics 3.1.0, SimpleITK, pydicom, pydicom-seg, dcmrtstruct2nii, pingouin,
-  scikit-learn (< 1.10; the scripts use `penalty="l1"`), pandas, numpy, scipy; see `requirements.txt`
+- **Python 3**: pyradiomics 3.1.0, SimpleITK, pydicom, pydicom-seg, dcmrtstruct2nii,
+  pingouin (< 0.6; later versions renamed the columns read by 02e), scikit-learn (< 1.10; the scripts use
+  `penalty="l1"`), pandas, numpy, scipy; see `requirements.txt`
 
 ## Reproducibility
 - Confidence intervals of adjusted odds ratios in the imaging cohort are profile-likelihood intervals; those in

@@ -6,7 +6,9 @@
 ## CRISPR gene-effect for replication-stress / checkpoint genes (WEE1, ATR,
 ## CHEK1, CHEK2) and for CDK4/6-cyclinD1 (CDK4, CDK6, CCND1), plus reference
 ## genes. rho < 0 indicates that higher proliferation tracks with greater
-## dependency on the gene.
+## dependency on the gene. A composite of WEE1, ATR, and CHEK1 (mean gene effect,
+## not standardised) was added after the single-gene results were seen (post hoc,
+## exploratory; Supplementary Methods S10).
 ##
 ## Input  : DepMap CRISPRGeneEffect.csv, expression TPM matrix, Model.csv
 ##            Sources/version (release): see DATA_SOURCES.md (#DepMap)
@@ -35,6 +37,7 @@ PROLIF    <- c("MKI67","PCNA","CCNB1","E2F1","TOP2A","CDK1","BUB1","CCNA2","CDC2
 REPSTRESS <- c("WEE1","ATR","CHEK1","CHEK2")
 CDK46     <- c("CDK4","CDK6","CCND1")
 CONTEXT   <- c("CDK2","CCNE1","RB1","MYC")
+COMPOSITE <- c("WEE1","ATR","CHEK1")                       # post hoc
 
 strip_sym <- function(x) sub(" \\(.*$", "", x)             # "GENE (1234)" -> "GENE"
 
@@ -52,6 +55,10 @@ cat(sprintf("LUAD cell lines in Model: %d\n", length(luad_ids)))
 ## ---- Gene-effect ----
 ge <- fread(GE_FILE); setnames(ge, 1, "ModelID")
 gem <- as.matrix(ge[,-1]); rownames(gem) <- ge$ModelID; colnames(gem) <- strip_sym(colnames(gem))
+
+## composite: unweighted mean of the gene-effect scores; NA if any of the three is missing
+stopifnot(all(COMPOSITE %in% colnames(gem)))
+gem <- cbind(gem, WEE1_ATR_CHEK1_mean = rowMeans(gem[, COMPOSITE]))
 
 ## ---- Expression ----
 ex <- fread(EXP_FILE); setnames(ex, 1, "ModelID")
@@ -88,7 +95,10 @@ report(REPSTRESS, "Replication stress / checkpoint: WEE1 / ATR / CHEK1 / CHEK2")
 report(CDK46,     "CDK4/6-cyclinD1: CDK4 / CDK6 / CCND1")
 report(CONTEXT,   "Reference: CDK2 / CCNE1 / RB1 / MYC")
 
-res_all <- do.call(rbind, lapply(c(REPSTRESS, CDK46, CONTEXT), one))
+cmp <- one("WEE1_ATR_CHEK1_mean")
+cat(sprintf("\nPost hoc composite, mean of WEE1 / ATR / CHEK1: rho %+.2f, p %.3g; median split p %.3g\n", cmp$rho, cmp$p_cor, cmp$p_split))
+
+res_all <- do.call(rbind, lapply(c(REPSTRESS, CDK46, CONTEXT, "WEE1_ATR_CHEK1_mean"), one))
 if (!is.null(res_all)) fwrite(res_all, file.path(OUT_DIR, "depmap_dependency_results.csv"))
 
 cat("\n----- sessionInfo -----\n"); print(sessionInfo())

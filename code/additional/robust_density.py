@@ -1,6 +1,6 @@
 """
 robust_density.py
-First-order alternatives to JointAverage (Section 3.3, Supplementary Methods S8).
+First-order alternatives to JointAverage (Section 3.2, Supplementary Methods S8).
 
 Ranks mean, median, and 10th and 90th percentile attenuation by their dependence on the reconstruction kernel,
 without using the molecular labels, then tests each in the same adjusted models as JointAverage. Compares simple

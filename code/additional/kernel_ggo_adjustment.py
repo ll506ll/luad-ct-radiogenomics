@@ -1,6 +1,6 @@
 """
 kernel_ggo_adjustment.py
-Confounding analyses in the imaging cohort (Section 3.3, Supplementary Methods S8).
+Confounding analyses in the imaging cohort (Section 3.2, Supplementary Methods S8).
 
 Tests whether JointAverage remains associated with the proliferation-high state after adjustment for ground-glass
 category, log tumour volume, reconstruction kernel, sex, and contrast enhancement, and whether its correlation with
